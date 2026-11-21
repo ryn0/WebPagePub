@@ -5,7 +5,7 @@
       "name": "Launch (http)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/src/WebPagePub.WebApp/bin/Debug/net10.0/WebPagePub.WebApp.dll",
+      "program": "${workspaceFolder}/src/WebPagePub.WebApp/bin/Debug/net11.0/WebPagePub.WebApp.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/WebPagePub.WebApp",
       "stopAtEntry": false,
