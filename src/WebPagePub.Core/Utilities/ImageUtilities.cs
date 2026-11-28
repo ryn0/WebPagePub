@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
+using ImageMagick;
 
 namespace WebPagePub.Core.Utilities
 {
@@ -25,12 +24,12 @@ namespace WebPagePub.Core.Utilities
                 input.Position = 0;
             }
 
-            using var image = Image.Load(input);
-            image.Mutate(x => x.Rotate(RotateMode.Rotate90));
+            using var image = new MagickImage(input);
+            var format = image.Format;
+            image.Rotate(90);
 
             var output = new MemoryStream();
-            image.Save(output, image.Metadata.DecodedImageFormat
-                ?? throw new InvalidOperationException("Unable to determine source image format."));
+            image.Write(output, format);
             output.Position = 0;
             return output;
         }
@@ -56,7 +55,8 @@ namespace WebPagePub.Core.Utilities
                 input.Position = 0;
             }
 
-            using var image = Image.Load(input);
+            using var image = new MagickImage(input);
+            var format = image.Format;
 
             // If already within bounds, copy the original bytes through unchanged.
             // Re-encoding would cause unnecessary quality loss for JPEGs.
@@ -80,16 +80,11 @@ namespace WebPagePub.Core.Utilities
             var newWidth = (int)(image.Width * ratio);
             var newHeight = (int)(image.Height * ratio);
 
-            image.Mutate(x => x.Resize(new ResizeOptions
-            {
-                Size = new Size(newWidth, newHeight),
-                Sampler = KnownResamplers.Bicubic,
-                Mode = ResizeMode.Stretch,
-            }));
+            image.FilterType = FilterType.Catrom; // bicubic
+            image.Resize(new MagickGeometry((uint)newWidth, (uint)newHeight) { IgnoreAspectRatio = true });
 
             var output = new MemoryStream();
-            image.Save(output, image.Metadata.DecodedImageFormat
-                ?? throw new InvalidOperationException("Unable to determine source image format."));
+            image.Write(output, format);
             output.Position = 0;
             return output;
         }

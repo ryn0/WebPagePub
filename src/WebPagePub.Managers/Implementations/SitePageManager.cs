@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using SixLabors.ImageSharp;
+using ImageMagick;
 using WebPagePub.Core.Utilities;
 using WebPagePub.Data.Constants;
 using WebPagePub.Data.Enums;
@@ -137,7 +137,7 @@ namespace WebPagePub.Managers.Implementations
                 //
                 // FIX 3 (Linux compatibility): The original loaded the entire image into
                 // a System.Drawing Bitmap solely to read Width and Height. System.Drawing
-                // throws PlatformNotSupportedException on Linux. ImageSharp's Image.Identify
+                // throws PlatformNotSupportedException on Linux. Magick.NET's MagickImageInfo
                 // reads only the header bytes — no pixel decoding — and returns dimensions
                 // and metadata. It's both cross-platform and significantly faster than
                 // loading the full image.
@@ -146,10 +146,10 @@ namespace WebPagePub.Managers.Implementations
                 // `sitePageSection` from the DB immediately after this block. Neither
                 // variable was used anywhere — they were pure dead DB round-trips.
                 using var stream = await this.imageUploaderService.ToStreamAsync(new Uri(entry.PhotoFullScreenUrl));
-                var imageInfo = Image.Identify(stream);
+                var imageInfo = new MagickImageInfo(stream);
 
-                entry.PhotoFullScreenUrlHeight = imageInfo.Height;
-                entry.PhotoFullScreenUrlWidth = imageInfo.Width;
+                entry.PhotoFullScreenUrlHeight = (int)imageInfo.Height;
+                entry.PhotoFullScreenUrlWidth = (int)imageInfo.Width;
                 this.sitePagePhotoRepository.Update(entry);
                 this.sitePagePhotoRepository.SetDefaultPhoto(sitePagePhotoId);
 
@@ -521,8 +521,8 @@ namespace WebPagePub.Managers.Implementations
             // System.Drawing Image, rotated to a Bitmap, then re-encoded via the
             // imageUploaderService's ToAStream + SetImageFormat helpers. All four
             // steps are now handled by ImageUtilities.Rotate90Degrees, which uses
-            // ImageSharp internally and preserves the source format automatically
-            // (JPEG → JPEG, PNG → PNG, etc.) by reading DecodedImageFormat.
+            // Magick.NET internally and preserves the source format automatically
+            // (JPEG → JPEG, PNG → PNG, etc.) by writing the decoded format back out.
             //
             // FIX 8 (correctness): The original had two rotatedBitmap.Dispose() calls,
             // which can throw ArgumentException on a double-dispose. Replaced with a

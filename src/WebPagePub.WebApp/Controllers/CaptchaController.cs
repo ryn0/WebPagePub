@@ -1,11 +1,8 @@
 ﻿// Controllers/CaptchaController.cs
 using System.Security.Cryptography;
+using ImageMagick;
+using ImageMagick.Drawing;
 using Microsoft.AspNetCore.Mvc;
-using SixLabors.Fonts;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Drawing.Processing;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
 
 namespace WebPagePub.Web.Controllers
 {
@@ -16,9 +13,9 @@ namespace WebPagePub.Web.Controllers
         private const int Height = 50;
         private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-        // Resolve a font once at startup. Tries common cross-platform sans-serif
-        // families and falls back to whatever the system has.
-        private static readonly Font CaptchaFont = LoadFont();
+        // Bold sans-serif font file, resolved once. Drawn with Magick.NET (ImageSharp was
+        // dropped 2026-11-28: its security fixes need a paid license key).
+        private static readonly string CaptchaFontPath = FindFont();
 
         [HttpGet("image")]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -33,66 +30,55 @@ namespace WebPagePub.Web.Controllers
             this.HttpContext.Session.SetString(keyCtx, code);
             this.HttpContext.Session.SetString("CaptchaCode", code);
 
-            // 3) render a basic PNG
-            using var image = new Image<Rgba32>(Width, Height, Color.White);
-
-            image.Mutate(ctxt =>
-            {
-                // simple noise
-                for (int i = 0; i < 8; i++)
-                {
-                    var x1 = RandomNumberGenerator.GetInt32(0, Width);
-                    var y1 = RandomNumberGenerator.GetInt32(0, Height);
-                    var x2 = RandomNumberGenerator.GetInt32(0, Width);
-                    var y2 = RandomNumberGenerator.GetInt32(0, Height);
-                    ctxt.DrawLine(Color.LightGray, 1f, new PointF(x1, y1), new PointF(x2, y2));
-                }
-
-                // measure and center
-                var measureOptions = new TextOptions(CaptchaFont);
-                var size = TextMeasurer.MeasureSize(code, measureOptions);
-                float x = (Width - size.Width) / 2f;
-                float y = (Height - size.Height) / 2f;
-
-                ctxt.DrawText(code, CaptchaFont, Color.Black, new PointF(x, y));
-            });
-
-            // 4) return PNG bytes
-            using var ms = new MemoryStream();
-            image.SaveAsPng(ms);
-            return this.File(ms.ToArray(), "image/png");
+            // 3) render and return a basic PNG
+            return this.File(RenderPng(code), "image/png");
         }
 
-        private static Font LoadFont()
+        /// <summary>Draws the code centered on white with light-gray noise lines.</summary>
+        /// <returns>PNG bytes.</returns>
+        public static byte[] RenderPng(string code)
         {
-            // Try families that exist on Linux, macOS, and Windows.
+            using var image = new MagickImage(MagickColors.White, Width, Height);
+
+            var noise = new Drawables().StrokeColor(MagickColors.LightGray).StrokeWidth(1);
+            for (int i = 0; i < 8; i++)
+            {
+                noise.Line(
+                    RandomNumberGenerator.GetInt32(0, Width),
+                    RandomNumberGenerator.GetInt32(0, Height),
+                    RandomNumberGenerator.GetInt32(0, Width),
+                    RandomNumberGenerator.GetInt32(0, Height));
+            }
+
+            noise.Draw(image);
+
+            new Drawables()
+                .Font(CaptchaFontPath)
+                .FontPointSize(24)
+                .FillColor(MagickColors.Black)
+                .StrokeColor(MagickColors.Transparent)
+                .Gravity(Gravity.Center)
+                .Text(0, 0, code)
+                .Draw(image);
+
+            return image.ToByteArray(MagickFormat.Png);
+        }
+
+        private static string FindFont()
+        {
             string[] candidates =
             {
-                "DejaVu Sans",     // most Linux distros (with fonts-dejavu)
-                "Liberation Sans", // RHEL/CentOS, some minimal images
-                "Noto Sans",       // newer Linux distros
-                "Arial",           // Windows / macOS
-                "Helvetica",       // macOS
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",            // Debian/Ubuntu (fonts-dejavu)
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",    // fonts-liberation
+                "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+                "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",          // RHEL/Fedora
+                "/Library/Fonts/Arial Bold.ttf",                                    // macOS
+                "C:\\Windows\\Fonts\\arialbd.ttf",                                  // Windows
             };
 
-            foreach (var name in candidates)
-            {
-                if (SystemFonts.TryGet(name, out var family))
-                {
-                    return family.CreateFont(24, FontStyle.Bold);
-                }
-            }
-
-            // Last resort: take whatever the system has.
-            var any = SystemFonts.Families.FirstOrDefault();
-            if (any != default)
-            {
-                return any.CreateFont(24, FontStyle.Bold);
-            }
-
-            throw new InvalidOperationException(
-                "No system fonts found. On Debian/Ubuntu install: " +
-                "sudo apt install fontconfig fonts-dejavu");
+            return candidates.FirstOrDefault(System.IO.File.Exists)
+                ?? throw new InvalidOperationException(
+                    "No captcha font found. On Debian/Ubuntu install: sudo apt install fonts-dejavu");
         }
     }
 }
