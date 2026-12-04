@@ -46,11 +46,13 @@ namespace WebPagePub.Web.Controllers
         {
             var siteMapHelper = new SiteMapHelper();
             string xml;
-            var cacheKey = CacheHelper.GetPageCacheKey(
+            var cacheKey = CacheHelper.ForHost(
+                CacheHelper.GetPageCacheKey(
                     nameof(SiteMapController),
                     nameof(this.Index),
                     1,
-                    nameof(this.Index));
+                    nameof(this.Index)),
+                this.Request.Host.Value);
 
             var cachedPage = this.memoryCache.Get(cacheKey);
 
@@ -91,11 +93,13 @@ namespace WebPagePub.Web.Controllers
         [Route("sitemap")]
         public IActionResult SiteMap()
         {
-            var cacheKey = CacheHelper.GetPageCacheKey(
+            var cacheKey = CacheHelper.ForHost(
+                CacheHelper.GetPageCacheKey(
                                 nameof(SiteMapController),
                                 nameof(this.SiteMap),
                                 1,
-                                nameof(this.SiteMap));
+                                nameof(this.SiteMap)),
+                this.Request.Host.Value);
 
             var cachedPage = this.memoryCache.Get(cacheKey);
             var model = new HtmlSiteMapModel();

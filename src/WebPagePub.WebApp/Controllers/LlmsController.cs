@@ -41,8 +41,9 @@ namespace WebPagePub.Web.Controllers
         [Route("llms.txt")]
         public IActionResult Index()
         {
-            var cacheKey = CacheHelper.GetPageCacheKey(
-                nameof(LlmsController), nameof(this.Index), 1, nameof(this.Index));
+            var cacheKey = CacheHelper.ForHost(
+                CacheHelper.GetPageCacheKey(nameof(LlmsController), nameof(this.Index), 1, nameof(this.Index)),
+                this.Request.Host.Value);
 
             if (this.memoryCache.Get(cacheKey) is string cachedText)
             {

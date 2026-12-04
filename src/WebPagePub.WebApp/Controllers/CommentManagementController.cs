@@ -115,6 +115,7 @@ namespace WebPagePub.Web.Controllers
                 var sitePage = this.sitePageRepository.Get(dbModel.SitePageId);
                 var cacheKey = CacheHelper.GetPageCacheKey(sitePage.SitePageSection.Key, sitePage.Key);
                 this.memoryCache.Remove(cacheKey);
+                this.memoryCache.Remove(cacheKey + CacheHelper.OnionSuffix);
             }
 
             return this.RedirectToAction(nameof(this.Index));
@@ -148,6 +149,7 @@ namespace WebPagePub.Web.Controllers
                 {
                     var cacheKey = CacheHelper.GetPageCacheKey(sitePage.SitePageSection.Key, sitePage.Key);
                     this.memoryCache.Remove(cacheKey);
+                    this.memoryCache.Remove(cacheKey + CacheHelper.OnionSuffix);
                 }
             }
 

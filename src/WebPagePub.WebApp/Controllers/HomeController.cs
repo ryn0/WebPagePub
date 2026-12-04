@@ -528,7 +528,8 @@ namespace WebPagePub.Web.Controllers
                 return this.Show404Page();
             }
 
-            var cacheKey = CacheHelper.GetPageCacheKey(sectionKey, pageKey, pageNumber, tagKey);
+            var cacheKey = CacheHelper.ForHost(
+                CacheHelper.GetPageCacheKey(sectionKey, pageKey, pageNumber, tagKey), this.Request.Host.Value);
             var model = this.memoryCache.Get<SitePageDisplayModel>(cacheKey);
 
             if (model == null)

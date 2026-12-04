@@ -495,6 +495,7 @@ namespace WebPagePub.Web.Controllers
                 // Clear cache for the specific page
                 var cacheKey = CacheHelper.GetPageCacheKey(dbModel.SitePageSection.Key, model.Key);
                 this.memoryCache.Remove(cacheKey);
+                this.memoryCache.Remove(cacheKey + CacheHelper.OnionSuffix);
 
                 // Get total pages for the section
                 int total;
@@ -510,6 +511,7 @@ namespace WebPagePub.Web.Controllers
                         i,
                         string.Empty);
                     this.memoryCache.Remove(pageCacheKey);
+                    this.memoryCache.Remove(pageCacheKey + CacheHelper.OnionSuffix);
                 }
 
                 // Clear cache for pages associated with tags
@@ -536,6 +538,7 @@ namespace WebPagePub.Web.Controllers
                             i,
                             tag);
                         this.memoryCache.Remove(tagCacheKey);
+                        this.memoryCache.Remove(tagCacheKey + CacheHelper.OnionSuffix);
                     }
                 }
             }
