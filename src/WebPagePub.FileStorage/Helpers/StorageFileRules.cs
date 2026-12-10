@@ -14,7 +14,7 @@ namespace WebPagePub.FileStorage.Helpers
         /// misses something. css, js and the fonts stay because sites reference their own stylesheets,
         /// scripts and fonts from the CDN (set in site snippets).
         /// </summary>
-        private static readonly HashSet<string> AllowedExtensions = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
             "jpg", "jpeg", "png", "gif", "webp", "avif", "ico",
             "pdf", "txt", "csv",

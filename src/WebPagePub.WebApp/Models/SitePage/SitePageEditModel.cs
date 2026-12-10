@@ -6,9 +6,9 @@ namespace WebPagePub.WebApp.Models.SitePage
 {
     public class SitePageEditModel
     {
-        public List<SelectListItem> Authors = new ();
+        public List<SelectListItem> Authors = new();
 
-        public List<SelectListItem> SiteSections = new ();
+        public List<SelectListItem> SiteSections = new();
 
         public int SitePageId { get; set; }
 

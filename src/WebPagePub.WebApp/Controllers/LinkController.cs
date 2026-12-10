@@ -100,7 +100,7 @@ namespace WebPagePub.Web.Controllers
                 && referrer.IndexOfAny(new[] { '\'', '"', '(', ')' }) < 0;
         }
 
-        private static readonly HashSet<string> SecretHeaders = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> SecretHeaders = new(StringComparer.OrdinalIgnoreCase)
         {
             "Cookie", "Set-Cookie", "Authorization", "Proxy-Authorization", "X-Bunny-Origin", "RequestVerificationToken",
         };

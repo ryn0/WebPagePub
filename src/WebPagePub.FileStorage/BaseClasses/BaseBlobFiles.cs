@@ -8,7 +8,7 @@ namespace WebPagePub.FileStorage.BaseClasses
     {
         protected async Task SetPropertiesAsync(BlobClient blockBlob, string extension)
         {
-            BlobHttpHeaders blobHttpHeaders = new ();
+            BlobHttpHeaders blobHttpHeaders = new();
 
             switch (extension.ToLower())
             {
@@ -146,7 +146,7 @@ namespace WebPagePub.FileStorage.BaseClasses
             BlobServiceProperties blobServiceProperties = await blobServiceClient.GetPropertiesAsync();
 
             // Set up a new CORS rule
-            BlobCorsRule corsRule = new ()
+            BlobCorsRule corsRule = new()
             {
                 AllowedHeaders = "*",
                 AllowedMethods = "PUT,GET,HEAD,POST",  // Specify allowed methods as a string

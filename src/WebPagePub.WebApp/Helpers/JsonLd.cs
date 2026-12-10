@@ -10,7 +10,7 @@ namespace WebPagePub.WebApp.Helpers
     /// </summary>
     public static class JsonLd
     {
-        private static readonly JsonSerializerSettings Settings = new ()
+        private static readonly JsonSerializerSettings Settings = new()
         {
             StringEscapeHandling = StringEscapeHandling.EscapeHtml,
         };

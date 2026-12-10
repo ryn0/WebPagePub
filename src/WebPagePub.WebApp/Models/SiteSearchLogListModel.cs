@@ -16,6 +16,6 @@ namespace WebPagePub.WebApp.Models.Admin.SearchLogs
         public int PageCount => (int)Math.Ceiling((double)this.TotalCount / Math.Max(1, this.PageSize));
 
         // Data
-        public List<SiteSearchLog> Items { get; set; } = new ();
+        public List<SiteSearchLog> Items { get; set; } = new();
     }
 }
