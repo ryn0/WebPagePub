@@ -6,7 +6,8 @@
     ViewData["Title"] = "Sitemap for " + _cacheHelper.GetSnippet(SiteConfigSetting.WebsiteName);
     ViewData["MetaDescription"] = "Looking for a specific page? This is the site wide HTML sitemap for " + _cacheHelper.GetSnippet(SiteConfigSetting.WebsiteName);
 
-
+    // A list of links, not a landing page: keep it out of search results (links are still followed).
+    ViewData["ExcludePage"] = true;
 }
 
 @if (Model.SectionPages.Count > 0)

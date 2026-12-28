@@ -203,6 +203,37 @@
                 }
 
         }
+
+        /* ===== Site search strip under the header (all pages) ===== */
+        .site-search-strip {
+            padding-top: 12px;
+            padding-bottom: 4px;
+        }
+
+        .site-search-strip .mini-search.form-inline {
+            margin: 0 0 0 auto;
+        }
+
+        .site-search-strip .mini-search .form-control {
+            height: 38px;
+            font-size: 16px; /* 16px stops phones zooming in when the box is tapped */
+        }
+
+        .site-search-strip .mini-search .btn {
+            height: 38px;
+        }
+
+        @@media (min-width: 768px) {
+            .site-search-strip .mini-search.form-inline {
+                width: 340px;
+                max-width: 100%;
+            }
+
+            .site-search-strip .mini-search .form-control {
+                flex: 1 1 auto;
+                max-width: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -229,6 +260,11 @@
         </nav>
 
         <div class="clear"></div>
+
+        <!-- Site search: on every page, right-aligned on wide screens, full width on phones -->
+        <div class="container site-search-strip">
+            @await Html.PartialAsync("_MiniSearchBox", new WebPagePub.WebApp.Models.MiniSearchBoxModel { InitialValue = Context.Request.Query["term"].ToString() })
+        </div>
 
         <main class="container">
             @RenderBody()

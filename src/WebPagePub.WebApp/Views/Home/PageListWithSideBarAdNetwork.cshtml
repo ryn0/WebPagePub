@@ -63,8 +63,6 @@
 
                 <hr />
 
-                @await Html.PartialAsync("_MiniSearchBox", new WebPagePub.WebApp.Models.MiniSearchBoxModel())
-
                 @foreach (var sitePage in Model.Items)
                 {
                     var sitePageUrlPath = sitePage.UrlPath.TrimStart('/');
